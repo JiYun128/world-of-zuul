@@ -1,6 +1,9 @@
 package zuul;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -25,6 +28,9 @@ public class Room
     /** 房间是否无照明：黑暗房间在没有光源时无法看清内部。 */
     private boolean dark;
 
+    /** 房间中尚未被拿走的物品。 */
+    private final List<Item> items;
+
     /**
      * 构造一个没有任何出口的房间。
      *
@@ -34,6 +40,7 @@ public class Room
     {
         this.description = Objects.requireNonNull(description, "description");
         this.exits = new LinkedHashMap<String, Room>();
+        this.items = new ArrayList<Item>();
     }
 
     /**
@@ -105,6 +112,85 @@ public class Room
     }
 
     /**
+     * 把一件物品放进房间。
+     *
+     * @param item 待放入的物品
+     */
+    public void addItem(Item item)
+    {
+        items.add(Objects.requireNonNull(item, "item"));
+    }
+
+    /**
+     * 把指定名字的物品从房间拿走。
+     *
+     * @param name 物品名
+     * @return 被拿走的物品；房间里没有时返回 null
+     */
+    public Item removeItem(String name)
+    {
+        Item target = findItem(name);
+        if (target != null) {
+            items.remove(target);
+        }
+        return target;
+    }
+
+    /**
+     * 在房间中查找指定名字的物品。
+     *
+     * @param name 物品名
+     * @return 找到的物品；没有时返回 null
+     */
+    public Item findItem(String name)
+    {
+        for (Item item : items) {
+            if (item.getName().equals(name)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 判断房间中是否有指定名字的物品。
+     *
+     * @param name 物品名
+     * @return 存在时返回 true
+     */
+    public boolean hasItem(String name)
+    {
+        return findItem(name) != null;
+    }
+
+    /**
+     * 返回房间中的物品列表（只读视图）。
+     *
+     * @return 只读的物品列表
+     */
+    public List<Item> getItems()
+    {
+        return Collections.unmodifiableList(items);
+    }
+
+    /**
+     * 返回房间内物品的字符串描述，例如 "Items: torch key"。
+     *
+     * @return 物品描述；没有物品时返回 "Items: none"
+     */
+    public String getItemString()
+    {
+        if (items.isEmpty()) {
+            return "Items: none";
+        }
+        StringBuilder result = new StringBuilder("Items:");
+        for (Item item : items) {
+            result.append(' ').append(item.getName());
+        }
+        return result.toString();
+    }
+
+    /**
      * 返回出口的字符串描述，例如 "Exits: north west"。
      *
      * @return 出口描述；没有出口时返回 "Exits: none"
@@ -122,16 +208,27 @@ public class Room
     }
 
     /**
-     * 返回房间的完整描述，包含名称与出口信息。
+     * 返回房间的完整描述（按"没有光源"处理）。
      *
-     * @return 形如 "You are in the campus pub.\nExits: south" 的完整描述
+     * @return 房间的完整描述
      */
     public String getLongDescription()
     {
-        if (dark) {
+        return getLongDescription(false);
+    }
+
+    /**
+     * 返回房间的完整描述，包含名称、出口与地面上的物品。
+     *
+     * @param hasLight 玩家是否带有光源
+     * @return 形如 "You are in the campus pub.\nExits: south\nItems: key" 的完整描述
+     */
+    public String getLongDescription(boolean hasLight)
+    {
+        if (dark && !hasLight) {
             return "You are " + description + ".\nIt is pitch dark in here. You can see nothing.";
         }
-        return "You are " + description + ".\n" + getExitString();
+        return "You are " + description + ".\n" + getExitString() + "\n" + getItemString();
     }
 
     /**
