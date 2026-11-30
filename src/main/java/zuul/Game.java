@@ -54,13 +54,15 @@ public class Game
      */
     private void createRooms()
     {
-        Room outside, theatre, pub, lab, office;
+        Room outside, theatre, pub, lab, office, cellar, roof;
 
         outside = new Room("outside the main entrance of the university");
         theatre = new Room("in a lecture theatre");
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
+        cellar = new Room("in the dark cellar of the admin building");
+        roof = new Room("on the roof of the computing building");
 
         outside.setExit("east", theatre);
         outside.setExit("south", lab);
@@ -72,8 +74,15 @@ public class Game
 
         lab.setExit("west", outside);
         lab.setExit("east", office);
+        lab.setExit("up", roof);
 
         office.setExit("west", lab);
+        office.setExit("down", cellar);
+
+        roof.setExit("down", lab);
+
+        cellar.setExit("up", office);
+        cellar.setDark(true);
 
         currentRoom = outside;
     }
@@ -157,6 +166,9 @@ public class Game
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
+        }
+        else if (nextRoom.isDark()) {
+            System.out.println("It is pitch dark in there. You need a light source before you go in.");
         }
         else {
             currentRoom = nextRoom;

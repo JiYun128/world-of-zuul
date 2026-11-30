@@ -22,6 +22,9 @@ public class Room
     /** 方向 -> 相邻房间。使用 LinkedHashMap 保证输出顺序稳定，便于测试与阅读。 */
     private final Map<String, Room> exits;
 
+    /** 房间是否无照明：黑暗房间在没有光源时无法看清内部。 */
+    private boolean dark;
+
     /**
      * 构造一个没有任何出口的房间。
      *
@@ -31,6 +34,26 @@ public class Room
     {
         this.description = Objects.requireNonNull(description, "description");
         this.exits = new LinkedHashMap<String, Room>();
+    }
+
+    /**
+     * 设置房间是否无照明。
+     *
+     * @param dark true 表示该房间没有照明
+     */
+    public void setDark(boolean dark)
+    {
+        this.dark = dark;
+    }
+
+    /**
+     * 判断房间是否无照明。
+     *
+     * @return 无照明时返回 true
+     */
+    public boolean isDark()
+    {
+        return dark;
     }
 
     /**
@@ -105,6 +128,9 @@ public class Room
      */
     public String getLongDescription()
     {
+        if (dark) {
+            return "You are " + description + ".\nIt is pitch dark in here. You can see nothing.";
+        }
         return "You are " + description + ".\n" + getExitString();
     }
 
