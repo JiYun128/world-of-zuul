@@ -4,9 +4,9 @@ build/
 target/
 *.class
 
-# 依赖与本地工具
+# 依赖与本地工具（lib 下的测试运行包随仓库提供，便于离线运行测试）
 lib/*.jar
-!lib/README.md
+!lib/junit-platform-console-standalone-1.10.2.jar
 
 # IDE
 .idea/
