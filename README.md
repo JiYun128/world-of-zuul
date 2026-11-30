@@ -9,13 +9,14 @@
 | --- | --- |
 | 语言 / 环境 | Java 8+（开发验证 JDK 19），无第三方运行时依赖 |
 | 构建 | `run.bat` / `test.bat`（免构建工具）、`pom.xml`（Maven） |
-| 测试 | JUnit 5，7 个测试类共 45 个用例，全部通过 |
+| 测试 | JUnit 5，8 个测试类共 52 个用例，全部通过 |
 | 交付文档 | `docs/设计文档.md`、`docs/编码规范.md`、`docs/测试报告.md`、`docs/开发日志.md`、`CHANGELOG.md` |
 
 ## 快速开始
 
 ```bat
-run.bat        :: 编译并开始游戏
+run.bat        :: 编译并开始游戏（命令行版）
+run-web.bat    :: 编译并启动网页版，浏览器访问 http://localhost:8080
 test.bat       :: 编译并运行全部单元测试
 ```
 
@@ -57,6 +58,20 @@ pub（酒吧）— east — outside（校门口）— east — theatre（阶梯�
                                         cellar（地下室，无照明）
 ```
 
+## 网页版
+
+`run-web.bat` 启动后会自动打开浏览器（默认 <http://localhost:8080>），也可以手动访问。
+网页版不复制游戏规则：`zuul.web.WebGameSession` 用队列化输入流与内存输出流驱动原来的 `Game.play()`，
+以提示符 `> ` 作为同步点，一次请求取回一轮输出，再把房间、出口、物品、背包与负重导出给前端。
+
+```
+POST /api/new                     新建一局，返回 sessionId、开场文本与状态
+POST /api/command?session=<id>    请求体为一条命令原文，返回本轮文本与最新状态
+GET  /                            静态页面（web/index.html、style.css、app.js）
+```
+
+页面左侧是终端日志，右侧是当前位置、地面物品与背包，出口和物品都是可点击按钮，点击即发出对应命令。
+
 ## 设计要点
 
 1. **消除重复**：`Game.printLocationInfo()` 取代 `printWelcome` / `goRoom` 中重复的出口打印（教材练习 7-5）。
@@ -74,11 +89,14 @@ pub（酒吧）— east — outside（校门口）— east — theatre（阶梯�
 ```
 world-of-zuul/
 ├── src/main/java/zuul/         Game / Room / Player / Item / Parser / Command / CommandWords
-├── src/test/java/zuul/         7 个 JUnit 5 测试类
+├── src/main/java/zuul/web/     网页版：WebServer / WebGameSession / 流与 JSON 工具
+├── web/                       前端页面（index.html / style.css / app.js）
+├── src/test/java/zuul/         8 个 JUnit 5 测试类
 ├── docs/                       设计文档、编码规范、测试报告、开发日志
 ├── lib/                        JUnit 5 独立运行包（免 Maven 跑测试）
 ├── pom.xml                     Maven 配置
-├── run.bat / test.bat          Windows 脚本
+├── run.bat / run-web.bat       命令行版与网页版启动脚本
+├── test.bat                    测试脚本
 ├── CHANGELOG.md                版本记录
 └── README.md
 ```

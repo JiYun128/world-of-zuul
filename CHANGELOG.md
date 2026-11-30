@@ -1,5 +1,20 @@
 # 更新记录
 
+## v1.1.0 (2026-11-30)
+
+### 新增
+
+- 网页版：`zuul.web` 包（`WebServer`、`WebGameSession`、`QueuedInputStream`、`CapturingOutputStream`、`JsonWriter`），
+  复用原有 `Game` 主循环，不复制任何游戏规则；
+- 前端：`web/` 下的 `index.html`、`style.css`、`app.js`，终端风格日志区 + 房间/物品/背包侧栏；
+- `run-web.bat` 一键编译启动（默认端口 8080，自动打开浏览器）；
+- 网页会话测试 7 个用例，用例总数增至 52 个。
+
+### 修复
+
+- 通关后主循环未退出：`open` 置位的 `finished` 被 `processCommand` 的返回值覆盖，
+  开箱后仍等待输入；改为返回值只用于"是否退出"的判断，不再覆盖内部标记。
+
 ## v1.0.0 (2026-11-30)
 
 ### 新增
