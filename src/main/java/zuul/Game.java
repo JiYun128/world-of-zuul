@@ -11,6 +11,9 @@ package zuul;
  */
 public class Game
 {
+    /** 当前版本支持的全部移动方向。 */
+    private static final String[] DIRECTIONS = {"north", "east", "south", "west"};
+
     private Parser parser;
     private Room currentRoom;
 
@@ -98,19 +101,13 @@ public class Game
     {
         System.out.println("You are " + currentRoom.getDescription());
         System.out.print("Exits: ");
-        if (currentRoom.northExit != null) {
-            System.out.print("north ");
+        StringBuilder exits = new StringBuilder();
+        for (String direction : DIRECTIONS) {
+            if (currentRoom.getExit(direction) != null) {
+                exits.append(direction).append(' ');
+            }
         }
-        if (currentRoom.eastExit != null) {
-            System.out.print("east ");
-        }
-        if (currentRoom.southExit != null) {
-            System.out.print("south ");
-        }
-        if (currentRoom.westExit != null) {
-            System.out.print("west ");
-        }
-        System.out.println();
+        System.out.println(exits.toString().trim());
     }
 
     /**
@@ -167,19 +164,7 @@ public class Game
 
         String direction = command.getSecondWord();
 
-        Room nextRoom = null;
-        if (direction.equals("north")) {
-            nextRoom = currentRoom.northExit;
-        }
-        if (direction.equals("east")) {
-            nextRoom = currentRoom.eastExit;
-        }
-        if (direction.equals("south")) {
-            nextRoom = currentRoom.southExit;
-        }
-        if (direction.equals("west")) {
-            nextRoom = currentRoom.westExit;
-        }
+        Room nextRoom = currentRoom.getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");

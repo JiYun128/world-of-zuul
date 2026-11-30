@@ -1,20 +1,21 @@
 package zuul;
 
 /**
- * 房间类：代表地图上的一个位置，记录房间描述与四个方向的出口。
+ * 房间类：代表地图上的一个位置，记录房间描述与各方向的出口。
  *
- * <p>初始版本沿用模板实现：出口字段为公有，且只有东南西北四个方向。</p>
+ * <p>出口字段一律私有，只通过 {@link #getExit(String)} 对外暴露"某方向通向哪个房间"，
+ * 从而把出口的存储方式封装在类内部。</p>
  *
  * @author JiYun128
- * @version 0.1
+ * @version 0.2
  */
 public class Room
 {
-    public String description;
-    public Room northExit;
-    public Room southExit;
-    public Room eastExit;
-    public Room westExit;
+    private String description;
+    private Room northExit;
+    private Room southExit;
+    private Room eastExit;
+    private Room westExit;
 
     /**
      * 构造一个房间。
@@ -48,6 +49,32 @@ public class Room
         if (west != null) {
             westExit = west;
         }
+    }
+
+    /**
+     * 返回沿指定方向离开本房间后到达的房间。
+     *
+     * @param direction 方向，取值为 north / east / south / west
+     * @return 该方向上的房间；没有出口时返回 null
+     */
+    public Room getExit(String direction)
+    {
+        if (direction == null) {
+            return null;
+        }
+        if (direction.equals("north")) {
+            return northExit;
+        }
+        if (direction.equals("east")) {
+            return eastExit;
+        }
+        if (direction.equals("south")) {
+            return southExit;
+        }
+        if (direction.equals("west")) {
+            return westExit;
+        }
+        return null;
     }
 
     /**
