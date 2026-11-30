@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World of Zuul · 校园探险</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">ZUUL</span>
+      <div class="titles">
+        <h1>World of Zuul</h1>
+        <p>校园探险 · 文字冒险游戏</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="helpBtn" class="ghost" type="button">帮助</button>
+      <button id="newGame" class="primary" type="button">重新开始</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+        <span class="terminal-title">zuul — terminal</span>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="composer" id="form" autocomplete="off">
+        <span class="prompt">&gt;</span>
+        <input id="input" name="command" type="text" placeholder="输入命令，例如 go west、take key、open chest" spellcheck="false">
+        <button type="submit" class="send">发送</button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>当前位置</h2>
+        <p class="room" id="roomName">正在连接…</p>
+        <div class="chips" id="exits"></div>
+      </section>
+
+      <section class="card">
+        <h2>地面物品</h2>
+        <div class="chips" id="items"><span class="empty">这里空无一物</span></div>
+      </section>
+
+      <section class="card">
+        <h2>背包 <span class="weight" id="weight">0 / 10 kg</span></h2>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="chips" id="bag"><span class="empty">背包是空的</span></div>
+      </section>
+
+      <section class="card goal">
+        <h2>通关目标</h2>
+        <p>找到光源，下到地下室，用钥匙打开宝箱。</p>
+        <ul>
+          <li>酒吧：钥匙</li>
+          <li>机房 / 教务办公室：手电筒</li>
+          <li>地下室：宝箱（20 kg，只能开不能拿）</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
