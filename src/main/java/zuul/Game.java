@@ -83,6 +83,19 @@ public class Game
         System.out.println("Welcome to the World of Zuul!");
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println();
+        printLocationInfo();
+        System.out.println("Type 'help' if you need help.");
+        System.out.println();
+    }
+
+    /**
+     * 打印玩家当前所在位置及其可用出口。
+     *
+     * <p>把"打印当前位置"这一职责集中到一个方法中，避免 printWelcome 与 goRoom
+     * 各自复制一份出口打印代码。</p>
+     */
+    private void printLocationInfo()
+    {
         System.out.println("You are " + currentRoom.getDescription());
         System.out.print("Exits: ");
         if (currentRoom.northExit != null) {
@@ -97,8 +110,6 @@ public class Game
         if (currentRoom.westExit != null) {
             System.out.print("west ");
         }
-        System.out.println();
-        System.out.println("Type 'help' if you need help.");
         System.out.println();
     }
 
@@ -175,21 +186,7 @@ public class Game
         }
         else {
             currentRoom = nextRoom;
-            System.out.println("You are " + currentRoom.getDescription());
-            System.out.print("Exits: ");
-            if (currentRoom.northExit != null) {
-                System.out.print("north ");
-            }
-            if (currentRoom.eastExit != null) {
-                System.out.print("east ");
-            }
-            if (currentRoom.southExit != null) {
-                System.out.print("south ");
-            }
-            if (currentRoom.westExit != null) {
-                System.out.print("west ");
-            }
-            System.out.println();
+            printLocationInfo();
         }
     }
 
