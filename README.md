@@ -72,6 +72,8 @@ GET  /                            静态页面（web/index.html、style.css、ap
 
 页面左侧是终端日志，右侧是当前位置、地面物品与背包，出口和物品都是可点击按钮，点击即发出对应命令。
 
+![网页版界面](docs/web-ui.png)
+
 ## 设计要点
 
 1. **消除重复**：`Game.printLocationInfo()` 取代 `printWelcome` / `goRoom` 中重复的出口打印（教材练习 7-5）。
