@@ -63,6 +63,29 @@ public class Game
     }
 
     /**
+     * 判断本局是否已经结束（通关或退出）。
+     *
+     * <p>网页端每一次请求都需要知道游戏是否还能继续，因此把内部状态暴露成只读查询，
+     * 命令的分派与判定逻辑仍留在本类中。</p>
+     *
+     * @return 已结束时返回 true
+     */
+    public boolean isFinished()
+    {
+        return finished;
+    }
+
+    /**
+     * 判断本局是否已经通关。
+     *
+     * @return 打开宝箱通关时返回 true
+     */
+    public boolean isWon()
+    {
+        return won;
+    }
+
+    /**
      * 主循环：不断读取命令并执行，直到玩家退出或通关。
      */
     public void play()
@@ -76,7 +99,11 @@ public class Game
                 out.println();
                 break;
             }
-            finished = processCommand(command);
+            // 注意：open 命令会在内部把 finished 置为 true，这里不能用返回值覆盖它，
+            // 否则通关后主循环仍会继续等待输入。
+            if (processCommand(command)) {
+                finished = true;
+            }
         }
 
         if (won) {
