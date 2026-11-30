@@ -1,60 +1,55 @@
 package zuul;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
 /**
  * 房间类：代表地图上的一个位置，记录房间描述与各方向的出口。
  *
- * <p>出口字段一律私有，只通过 {@link #getExit(String)} 对外暴露"某方向通向哪个房间"，
- * 从而把出口的存储方式封装在类内部。</p>
+ * <p>出口用「方向 -> 房间」的映射保存，方向不再是硬编码的四个常量，
+ * 因此可以方便地增加 up / down 等新方向而不修改本类的接口。
+ * 房间同时负责生成面向玩家的位置描述（Needs：谁拥有数据，谁负责描述数据）。</p>
  *
  * @author JiYun128
- * @version 0.2
+ * @version 0.3
  */
 public class Room
 {
-    private String description;
-    private Room northExit;
-    private Room southExit;
-    private Room eastExit;
-    private Room westExit;
+    private final String description;
+
+    /** 方向 -> 相邻房间。使用 LinkedHashMap 保证输出顺序稳定，便于测试与阅读。 */
+    private final Map<String, Room> exits;
 
     /**
-     * 构造一个房间。
+     * 构造一个没有任何出口的房间。
      *
      * @param description 房间描述，例如 "in the campus pub"
      */
     public Room(String description)
     {
-        this.description = description;
+        this.description = Objects.requireNonNull(description, "description");
+        this.exits = new LinkedHashMap<String, Room>();
     }
 
     /**
-     * 设置房间的四个出口，任意方向可以为 null 表示没有出口。
+     * 新增（或覆盖）一个方向的出口。
      *
-     * @param north 北面的房间
-     * @param east  东面的房间
-     * @param south 南面的房间
-     * @param west  西面的房间
+     * @param direction 方向名，例如 north / south / up / down
+     * @param neighbor  该方向上的相邻房间
      */
-    public void setExits(Room north, Room east, Room south, Room west)
+    public void setExit(String direction, Room neighbor)
     {
-        if (north != null) {
-            northExit = north;
-        }
-        if (east != null) {
-            eastExit = east;
-        }
-        if (south != null) {
-            southExit = south;
-        }
-        if (west != null) {
-            westExit = west;
-        }
+        Objects.requireNonNull(direction, "direction");
+        Objects.requireNonNull(neighbor, "neighbor");
+        exits.put(direction, neighbor);
     }
 
     /**
      * 返回沿指定方向离开本房间后到达的房间。
      *
-     * @param direction 方向，取值为 north / east / south / west
+     * @param direction 方向名
      * @return 该方向上的房间；没有出口时返回 null
      */
     public Room getExit(String direction)
@@ -62,23 +57,59 @@ public class Room
         if (direction == null) {
             return null;
         }
-        if (direction.equals("north")) {
-            return northExit;
-        }
-        if (direction.equals("east")) {
-            return eastExit;
-        }
-        if (direction.equals("south")) {
-            return southExit;
-        }
-        if (direction.equals("west")) {
-            return westExit;
-        }
-        return null;
+        return exits.get(direction);
     }
 
     /**
-     * 返回房间的描述。
+     * 返回本房间当前可用的全部方向。
+     *
+     * @return 方向名集合，例如 [south, west]
+     */
+    public Set<String> getDirections()
+    {
+        return exits.keySet();
+    }
+
+    /**
+     * 判断指定方向是否存在出口。
+     *
+     * @param direction 方向名
+     * @return 存在出口时返回 true
+     */
+    public boolean hasExit(String direction)
+    {
+        return getExit(direction) != null;
+    }
+
+    /**
+     * 返回出口的字符串描述，例如 "Exits: north west"。
+     *
+     * @return 出口描述；没有出口时返回 "Exits: none"
+     */
+    public String getExitString()
+    {
+        if (exits.isEmpty()) {
+            return "Exits: none";
+        }
+        StringBuilder result = new StringBuilder("Exits:");
+        for (String direction : exits.keySet()) {
+            result.append(' ').append(direction);
+        }
+        return result.toString();
+    }
+
+    /**
+     * 返回房间的完整描述，包含名称与出口信息。
+     *
+     * @return 形如 "You are in the campus pub.\nExits: south" 的完整描述
+     */
+    public String getLongDescription()
+    {
+        return "You are " + description + ".\n" + getExitString();
+    }
+
+    /**
+     * 返回房间的简短描述。
      *
      * @return 房间描述
      */

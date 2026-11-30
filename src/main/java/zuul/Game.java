@@ -3,17 +3,11 @@ package zuul;
 /**
  * 游戏主类：负责启动游戏、创建地图，并循环读取、执行玩家命令。
  *
- * <p>这是基于课程模板整理的初始版本，保留了模板中"能跑通但设计不良"的结构，
- * 后续提交将逐条进行重构与扩充。</p>
- *
  * @author JiYun128
- * @version 0.1
+ * @version 0.3
  */
 public class Game
 {
-    /** 当前版本支持的全部移动方向。 */
-    private static final String[] DIRECTIONS = {"north", "east", "south", "west"};
-
     private Parser parser;
     private Room currentRoom;
 
@@ -68,11 +62,18 @@ public class Game
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
 
-        outside.setExits(null, theatre, lab, pub);
-        theatre.setExits(null, null, null, outside);
-        pub.setExits(null, outside, null, null);
-        lab.setExits(outside, office, null, null);
-        office.setExits(null, null, null, lab);
+        outside.setExit("east", theatre);
+        outside.setExit("south", lab);
+        outside.setExit("west", pub);
+
+        theatre.setExit("west", outside);
+
+        pub.setExit("east", outside);
+
+        lab.setExit("west", outside);
+        lab.setExit("east", office);
+
+        office.setExit("west", lab);
 
         currentRoom = outside;
     }
@@ -93,21 +94,10 @@ public class Game
 
     /**
      * 打印玩家当前所在位置及其可用出口。
-     *
-     * <p>把"打印当前位置"这一职责集中到一个方法中，避免 printWelcome 与 goRoom
-     * 各自复制一份出口打印代码。</p>
      */
     private void printLocationInfo()
     {
-        System.out.println("You are " + currentRoom.getDescription());
-        System.out.print("Exits: ");
-        StringBuilder exits = new StringBuilder();
-        for (String direction : DIRECTIONS) {
-            if (currentRoom.getExit(direction) != null) {
-                exits.append(direction).append(' ');
-            }
-        }
-        System.out.println(exits.toString().trim());
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
@@ -163,7 +153,6 @@ public class Game
         }
 
         String direction = command.getSecondWord();
-
         Room nextRoom = currentRoom.getExit(direction);
 
         if (nextRoom == null) {
